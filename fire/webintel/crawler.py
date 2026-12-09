@@ -30,6 +30,8 @@ class SafeCrawler:
 
     def _request(self, url: str, *, robots: bool = False, allowed_host: str | None = None) -> tuple[int, Message, bytes, str]:
         current = normalize_url(url)
+        if allowed_host and not in_scope(current, allowed_host):
+            raise UnsafeTarget("Target is outside the permitted crawl host")
         for _ in range(6):
             host = urllib.parse.urlsplit(current).hostname or ""
             elapsed = time.monotonic() - self._last_request.get(host, 0.0)
@@ -47,6 +49,8 @@ class SafeCrawler:
                 location = headers.get("Location")
                 if not location: return status, headers, body, current
                 current = normalize_url(urllib.parse.urljoin(current, location))
+                if allowed_host and not in_scope(current, allowed_host):
+                    raise UnsafeTarget("Cross-host redirect blocked")
                 continue
             if len(body) > self.max_bytes: raise ValueError(f"Response exceeds {self.max_bytes} byte limit")
             return status, headers, body, final
