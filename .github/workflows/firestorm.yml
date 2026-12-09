@@ -13,4 +13,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run FIRESTORM unit tests
-        run: python -m unittest discover -s tests -p "test_webintel.py" -v
+        run: |
+          python -m unittest discover -s tests -p "test_webintel.py" -v
+          python -m unittest discover -s tests -p "test_scrapling_adapter.py" -v
