@@ -9,7 +9,7 @@ FIRESTORM is the governed public-web collection subsystem of PROJECT FIRE. It is
 - HTTP(S)-only URL validation, public-IP DNS checks, redirect revalidation and non-standard-port blocking.
 - Response-size and timeout limits.
 - HTML title, description, metadata, headings, text, links and JSON-LD extraction.
-- Optional Scrapling CSS-selector extraction adapter for already-fetched HTML (`requirements-scrapling.txt`); FIRESTORM retains control of network access and crawl policy.
+- Optional Scrapling CSS-selector extraction adapter for already-fetched HTML (`requirements-scrapling.txt`), including opt-in adaptive selector learning; FIRESTORM retains control of network access and crawl policy.
 - JSONL output with page/error records and UTC fetch timestamps.
 - Optional SQLite evidence store with FTS5 full-text search (and LIKE fallback when FTS5 is unavailable).
 - Standard-library runtime; no new mandatory dependency.
