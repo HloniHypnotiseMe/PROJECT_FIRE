@@ -49,12 +49,13 @@ class SQLiteStore:
                     p.depth,p.evidence_status)
                 if existing:
                     row_id = existing["id"]
+                    if self.fts_available:
+                        self.db.execute("DELETE FROM pages_fts WHERE rowid=?", (row_id,))
                     self.db.execute("""UPDATE pages SET url=?,status=?,fetched_at=?,content_type=?,title=?,description=?,text=?,
                         headings_json=?,links_json=?,metadata_json=?,structured_data_json=?,depth=?,evidence_status=? WHERE id=?""",
                         (p.url,p.status,p.fetched_at,p.content_type,p.title,p.description,p.text,
                          values[8],values[9],values[10],values[11],p.depth,p.evidence_status,row_id))
                     if self.fts_available:
-                        self.db.execute("DELETE FROM pages_fts WHERE rowid=?", (row_id,))
                         self.db.execute("INSERT INTO pages_fts(rowid,title,description,text) VALUES(?,?,?,?)",
                                         (row_id,p.title,p.description,p.text))
                 else:
