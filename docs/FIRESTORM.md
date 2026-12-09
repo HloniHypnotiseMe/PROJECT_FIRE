@@ -11,11 +11,13 @@ FIRESTORM is the governed public-web collection subsystem of PROJECT FIRE. It is
 - HTML title, description, metadata, headings, text, links and JSON-LD extraction.
 - Optional Scrapling CSS-selector extraction adapter for already-fetched HTML (`requirements-scrapling.txt`); FIRESTORM retains control of network access and crawl policy.
 - JSONL output with page/error records and UTC fetch timestamps.
+- Optional SQLite evidence store with FTS5 full-text search (and LIKE fallback when FTS5 is unavailable).
 - Standard-library runtime; no new mandatory dependency.
 
 ## Run
 ```bash
-python -m fire webintel https://example.com --max-pages 40 --max-depth 2 --delay 1.5
+python -m fire webintel https://example.com --max-pages 40 --max-depth 2 --delay 1.5 --database data/firestorm.sqlite3
+python -m fire websearch "diesel generator" --database data/firestorm.sqlite3 --limit 20
 # Standalone module form is also available:
 python -m fire.webintel.cli https://example.com --max-pages 40 --max-depth 2 --delay 1.5
 ```
