@@ -359,6 +359,8 @@ def main(argv=None):
             return cmd_revenue(args)
         if args.cmd == "dashboard":
             return cmd_dashboard(args)
+        if args.cmd == "webintel":
+            return cmd_webintel(args)
         if args.cmd == "status":
             return cmd_status(args)
     except KeyboardInterrupt:
