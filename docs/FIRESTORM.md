@@ -9,11 +9,14 @@ FIRESTORM is the governed public-web collection subsystem of PROJECT FIRE. It is
 - HTTP(S)-only URL validation, public-IP DNS checks, redirect revalidation and non-standard-port blocking.
 - Response-size and timeout limits.
 - HTML title, description, metadata, headings, text, links and JSON-LD extraction.
+- Optional Scrapling CSS-selector extraction adapter for already-fetched HTML (`requirements-scrapling.txt`); FIRESTORM retains control of network access and crawl policy.
 - JSONL output with page/error records and UTC fetch timestamps.
 - Standard-library runtime; no new mandatory dependency.
 
 ## Run
 ```bash
+python -m fire webintel https://example.com --max-pages 40 --max-depth 2 --delay 1.5
+# Standalone module form is also available:
 python -m fire.webintel.cli https://example.com --max-pages 40 --max-depth 2 --delay 1.5
 ```
 
@@ -26,4 +29,4 @@ FIRESTORM uses a provider-adapter boundary. Scrapling is the preferred candidate
 This first implementation is for public, authorized web data. It does not attempt login bypass, CAPTCHA solving, paywall circumvention, credential collection, or evasion of access controls. It blocks non-public IP targets, checks robots policy, rate-limits requests, stays on the exact starting hostname, limits redirects and response sizes, and records failures instead of hiding them. Robots directives are a crawl policy input, not a substitute for applicable law, terms, or permission.
 
 ## Evidence status
-The source implementation and deterministic unit tests are present. Runtime integration against live websites, scale benchmarks, production deployment, provider adapters, persistence/search indexing, UI, distributed workers and C6 registry promotion remain NOT VERIFIED / NOT LIVE until separately evidenced.
+The source implementation and deterministic unit tests are present. Scrapling CSS extraction is optional and is exercised when the optional dependency is installed. Runtime integration against live websites, scale benchmarks, production deployment, provider adapters, persistence/search indexing, UI, distributed workers and C6 registry promotion remain NOT VERIFIED / NOT LIVE until separately evidenced.
