@@ -260,6 +260,16 @@ def _registry_stats(records: list[AgentRecord]):
     return stats
 
 
+def cmd_webintel(args):
+    from .webintel.crawler import SafeCrawler, write_jsonl
+    crawler = SafeCrawler(max_pages=args.max_pages, max_depth=args.max_depth,
+                          delay=args.delay, timeout=args.timeout)
+    pages, errors = crawler.crawl(args.url)
+    write_jsonl(args.output, pages, errors)
+    _print_json({"pages": len(pages), "errors": len(errors), "output": args.output})
+    return 0 if pages else 1
+
+
 def cmd_status(args):
     records = load_registry(CFG)
     log = _log()
@@ -316,6 +326,14 @@ def main(argv=None):
     p_rev = sub.add_parser("revenue", help="revenue model + capacity scenario")
 
     p_dash = sub.add_parser("dashboard", help="generate control room HTML")
+
+    p_web = sub.add_parser("webintel", help="FIRESTORM public-web crawl")
+    p_web.add_argument("url")
+    p_web.add_argument("--max-pages", type=int, default=50)
+    p_web.add_argument("--max-depth", type=int, default=2)
+    p_web.add_argument("--delay", type=float, default=1.0)
+    p_web.add_argument("--timeout", type=float, default=15.0)
+    p_web.add_argument("--output", default="reports/firestorm/crawl.jsonl")
 
     p_stat = sub.add_parser("status", help="system status")
 
