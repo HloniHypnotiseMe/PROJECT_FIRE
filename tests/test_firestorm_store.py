@@ -19,6 +19,13 @@ class TestSQLiteStore(unittest.TestCase):
                 hits = store.search("diesel generator")
                 self.assertEqual(len(hits), 1)
                 self.assertEqual(hits[0]["title"], "Diesel generators")
+                updated = PageRecord(url="https://example.com", final_url="https://example.com/",
+                    status=200, fetched_at="2026-12-09T00:01:00+00:00", content_type="text/html",
+                    title="Industrial equipment", description="Heavy equipment",
+                    text="Industrial machinery and equipment supplier")
+                store.upsert([updated])
+                self.assertEqual(store.search("diesel generator"), [])
+                self.assertEqual(len(store.search("machinery")), 1)
             self.assertTrue(path.exists())
 
 if __name__ == "__main__": unittest.main()
