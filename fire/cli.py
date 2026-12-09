@@ -266,8 +266,20 @@ def cmd_webintel(args):
                           delay=args.delay, timeout=args.timeout)
     pages, errors = crawler.crawl(args.url)
     write_jsonl(args.output, pages, errors)
-    _print_json({"pages": len(pages), "errors": len(errors), "output": args.output})
+    stored = 0
+    if args.database:
+        from .webintel.store import SQLiteStore
+        with SQLiteStore(args.database) as store:
+            stored = store.upsert(pages)
+    _print_json({"pages": len(pages), "errors": len(errors), "stored": stored, "output": args.output})
     return 0 if pages else 1
+
+
+def cmd_websearch(args):
+    from .webintel.store import SQLiteStore
+    with SQLiteStore(args.database) as store:
+        _print_json(store.search(args.query, limit=args.limit))
+    return 0
 
 
 def cmd_status(args):
@@ -334,6 +346,12 @@ def main(argv=None):
     p_web.add_argument("--delay", type=float, default=1.0)
     p_web.add_argument("--timeout", type=float, default=15.0)
     p_web.add_argument("--output", default="reports/firestorm/crawl.jsonl")
+    p_web.add_argument("--database", default=None, help="optional SQLite evidence database")
+
+    p_ws = sub.add_parser("websearch", help="search indexed FIRESTORM pages")
+    p_ws.add_argument("query")
+    p_ws.add_argument("--database", required=True)
+    p_ws.add_argument("--limit", type=int, default=20)
 
     p_stat = sub.add_parser("status", help="system status")
 
@@ -361,6 +379,8 @@ def main(argv=None):
             return cmd_dashboard(args)
         if args.cmd == "webintel":
             return cmd_webintel(args)
+        if args.cmd == "websearch":
+            return cmd_websearch(args)
         if args.cmd == "status":
             return cmd_status(args)
     except KeyboardInterrupt:
