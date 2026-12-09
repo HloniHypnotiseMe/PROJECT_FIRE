@@ -1,0 +1,2 @@
+# Optional parser adapter; does not replace FIRESTORM's governed fetch layer.
+scrapling==0.4.15
