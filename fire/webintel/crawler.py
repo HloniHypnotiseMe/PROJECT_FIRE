@@ -28,7 +28,7 @@ class SafeCrawler:
         self._last_request: dict[str, float] = {}
         self._robots: dict[str, RobotFileParser] = {}
 
-    def _request(self, url: str, *, robots: bool = False) -> tuple[int, Message, bytes, str]:
+    def _request(self, url: str, *, robots: bool = False, allowed_host: str | None = None) -> tuple[int, Message, bytes, str]:
         current = normalize_url(url)
         for _ in range(6):
             host = urllib.parse.urlsplit(current).hostname or ""
@@ -52,14 +52,14 @@ class SafeCrawler:
             return status, headers, body, final
         raise ValueError("Too many redirects")
 
-    def _allowed(self, url: str) -> bool:
+    def _allowed(self, url: str, root_host: str) -> bool:
         parts = urllib.parse.urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         if origin not in self._robots:
             robots_url = origin + "/robots.txt"
             parser = RobotFileParser(robots_url)
             try:
-                status, _, body, _ = self._request(robots_url, robots=True)
+                status, _, body, _ = self._request(robots_url, robots=True, allowed_host=root_host)
                 if status == 200: parser.parse(body.decode("utf-8", errors="replace").splitlines())
                 elif status in {401,403} or status >= 500: parser.parse(["User-agent: *", "Disallow: /"])
                 else: parser.parse(["User-agent: *", "Disallow:"])
@@ -81,9 +81,9 @@ class SafeCrawler:
             visited.add(url)
             try:
                 if not in_scope(url, root_host): continue
-                if not self._allowed(url):
+                if not self._allowed(url, root_host):
                     errors.append(CrawlError(url, "Disallowed by robots.txt", depth)); continue
-                status, headers, body, final = self._request(url)
+                status, headers, body, final = self._request(url, allowed_host=root_host)
                 ctype = headers.get("Content-Type", "").split(";",1)[0].lower()
                 if status < 200 or status >= 300:
                     errors.append(CrawlError(url, f"HTTP {status}", depth)); continue
