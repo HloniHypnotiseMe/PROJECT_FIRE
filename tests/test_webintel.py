@@ -1,7 +1,9 @@
 """Deterministic tests for FIRESTORM extraction and target safety."""
 import unittest
+from email.message import Message
 from unittest.mock import patch
 from fire.webintel.extract import extract_html
+from fire.webintel.crawler import SafeCrawler
 from fire.webintel.safety import UnsafeTarget, in_scope, normalize_url
 
 class TestExtraction(unittest.TestCase):
@@ -29,4 +31,21 @@ class TestSafety(unittest.TestCase):
     @patch("fire.webintel.safety.socket.getaddrinfo", return_value=[(2,1,6,"",("127.0.0.1",443))])
     def test_blocks_private_addresses(self, _):
         with self.assertRaises(UnsafeTarget): normalize_url("https://example.com")
+class TestCrawlBudget(unittest.TestCase):
+    def test_failed_urls_count_against_page_budget(self):
+        crawler = SafeCrawler(max_pages=2, max_depth=2, delay=0)
+        headers = Message()
+        headers["Content-Type"] = "text/html; charset=utf-8"
+        responses = [
+            (200, headers, b'<a href="/one">One</a><a href="/two">Two</a>', "https://example.com/"),
+            (500, headers, b"", "https://example.com/one"),
+        ]
+        crawler._allowed = lambda *_: True
+        with patch("fire.webintel.crawler.normalize_url", side_effect=lambda value: value):
+            with patch.object(crawler, "_request", side_effect=responses) as request:
+                pages, errors = crawler.crawl("https://example.com/")
+        self.assertEqual(request.call_count, 2)
+        self.assertEqual(len(pages), 1)
+        self.assertEqual(len(errors), 1)
+
 if __name__ == "__main__": unittest.main()
