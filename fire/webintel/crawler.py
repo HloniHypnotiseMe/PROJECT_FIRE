@@ -79,7 +79,8 @@ class SafeCrawler:
         queued, visited = {start}, set()
         pages: list[PageRecord] = []
         errors: list[CrawlError] = []
-        # Count every attempted URL, including errors, against the page budget.\n        while queue and len(visited) < self.max_pages:
+        # Count every attempted URL, including errors, against the page budget.
+        while queue and len(visited) < self.max_pages:
             url, depth = queue.popleft()
             if url in visited: continue
             visited.add(url)
